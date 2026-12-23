@@ -1,0 +1,551 @@
+[
+  {
+    "id": "sys_user_temp",
+    "name": "用户临时文件",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理当前及系统用户的 AppData\\Local\\Temp 临时缓存，占用中的文件会自动安全跳过。",
+    "action": "files",
+    "targets": [
+      { "path": "%TEMP%" },
+      { "path": "%LOCALAPPDATA%\\Temp" },
+      { "path": "%SystemDrive%\\Users\\*\\AppData\\Local\\Packages\\*\\AC\\Temp" }
+    ]
+  },
+  {
+    "id": "sys_win_temp",
+    "name": "Windows 系统临时目录",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 Windows\\Temp 及服务账户临时目录下的安装与运行残留。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemRoot%\\Temp" },
+      { "path": "%SystemRoot%\\ServiceProfiles\\*\\AppData\\Local\\Temp" }
+    ]
+  },
+  {
+    "id": "sys_wer",
+    "name": "Windows 错误与崩溃报告 (WER)",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理程序崩溃后系统生成的稳定性诊断报告与内核错误报告。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\WER" },
+      { "path": "%ProgramData%\\Microsoft\\Windows\\WER" },
+      { "path": "%SystemRoot%\\LiveKernelReports" }
+    ]
+  },
+  {
+    "id": "sys_crash_dumps",
+    "name": "系统及程序崩溃转储 (.dmp)",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理蓝屏或应用闪退时生成的转储文件，通常单个文件体积较大。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\CrashDumps" },
+      { "path": "%SystemRoot%\\Minidump" },
+      { "path": "%SystemRoot%", "glob_pattern": "MEMORY.DMP", "files_only": true }
+    ]
+  },
+  {
+    "id": "sys_win_logs",
+    "name": "Windows 系统诊断日志",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 CBS、DISM、更新升级与性能评估产生的历史日志文件。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemRoot%\\Logs\\CBS", "files_only": true },
+      { "path": "%SystemRoot%\\Logs\\DISM", "files_only": true },
+      { "path": "%SystemRoot%\\Logs\\WindowsUpdate", "files_only": true },
+      { "path": "%ProgramData%\\USOShared\\Logs" },
+      { "path": "%SystemRoot%\\Performance\\WinSAT\\DataStore" },
+      { "path": "%SystemRoot%\\Panther", "glob_pattern": "*.log", "files_only": true }
+    ]
+  },
+  {
+    "id": "sys_thumb_cache",
+    "name": "资源管理器缩略图与图标缓存",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理已缓存的图片/视频缩略图数据库，后续浏览文件夹时系统会自动重建。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer", "glob_pattern": "thumbcache_*.db", "files_only": true },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer", "glob_pattern": "iconcache_*.db", "files_only": true }
+    ]
+  },
+  {
+    "id": "sys_d3d_cache",
+    "name": "DirectX 着色器缓存",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 DirectX 图形编译缓存，可释放陈旧游戏或应用的图形残留。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\D3DSCache" }
+    ]
+  },
+  {
+    "id": "sys_defender_logs",
+    "name": "Windows Defender 支持日志",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理微软安全中心历史诊断日志与临时扫描报告，不影响病毒库与防护功能。",
+    "action": "files",
+    "targets": [
+      { "path": "%ProgramData%\\Microsoft\\Windows Defender\\Support", "glob_pattern": "*.log", "files_only": true },
+      { "path": "%ProgramData%\\Microsoft\\Windows Defender\\Scans\\History\\Results\\Resource" }
+    ]
+  },
+  {
+    "id": "sys_recycle_bin",
+    "name": "清空系统回收站",
+    "category": "system",
+    "risk": "safe",
+    "default_checked": false,
+    "description": "调用系统原生接口清空所有本地磁盘的回收站。",
+    "warning": "清空后回收站内文件将无法直接还原，请确认无误后再勾选。",
+    "action": "recycle_bin",
+    "targets": []
+  },
+  {
+    "id": "sys_wu_download",
+    "name": "Windows 更新下载缓存",
+    "category": "system",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理 Windows Update 已下载的安装包缓存（SoftwareDistribution\\Download）。",
+    "warning": "如系统正在下载更新，正在占用的文件会被自动跳过。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemRoot%\\SoftwareDistribution\\Download" }
+    ]
+  },
+  {
+    "id": "sys_delivery_opt",
+    "name": "Windows 传递优化缓存",
+    "category": "system",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理局域网/P2P 系统更新与商店应用分发的缓存文件。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemRoot%\\SoftwareDistribution\\DeliveryOptimization" },
+      { "path": "%SystemRoot%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache" }
+    ]
+  },
+  {
+    "id": "sys_cbs_temp",
+    "name": "WinSxS 临时与清单缓存",
+    "category": "system",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理系统组件服务解压临时目录 CbsTemp 及可重建的 ManifestCache。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemRoot%\\CbsTemp" },
+      { "path": "%SystemRoot%\\WinSxS\\ManifestCache" }
+    ]
+  },
+  {
+    "id": "sys_prefetch",
+    "name": "Windows 预读取缓存 (Prefetch)",
+    "category": "system",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理长期积累的过期程序预读取索引，系统会在日常使用中自动重新优化。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemRoot%\\Prefetch", "glob_pattern": "*.pf", "files_only": true }
+    ]
+  },
+  {
+    "id": "sys_winsxs_cleanup",
+    "name": "WinSxS 过期系统组件清理 (原生 DISM)",
+    "category": "system",
+    "risk": "advanced",
+    "default_checked": false,
+    "description": "调用微软官方 Dism.exe /StartComponentCleanup 安全回收被新补丁取代的系统组件，不执行破坏性硬删。",
+    "warning": "需要管理员权限，耗时约 1–3 分钟，清理期间请勿强制关机。",
+    "action": "dism_component_cleanup",
+    "targets": []
+  },
+  {
+    "id": "sys_windows_old",
+    "name": "旧版 Windows 升级备份 (Windows.old)",
+    "category": "system",
+    "risk": "advanced",
+    "default_checked": false,
+    "description": "清理系统大版本升级后遗留的 Windows.old 与临时安装目录（常占 10–30 GB）。",
+    "warning": "清理后将无法通过系统设置回退到上一版本 Windows，请确认当前系统稳定。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemDrive%\\Windows.old" },
+      { "path": "%SystemDrive%\\$Windows.~BT" },
+      { "path": "%SystemDrive%\\$Windows.~WS" }
+    ]
+  },
+
+  {
+    "id": "br_edge_cache",
+    "name": "Microsoft Edge 浏览器缓存",
+    "category": "browser",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "仅清理网页图片、脚本与 GPU 缓存，严格保留登录态 Cookie、密码、书签与扩展数据。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Service Worker\\CacheStorage" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\GrShaderCache" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\ShaderCache" }
+    ]
+  },
+  {
+    "id": "br_chrome_cache",
+    "name": "Google Chrome 浏览器缓存",
+    "category": "browser",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "仅清理网页缓存、JS 编译缓存与着色器缓存，绝不触碰 Cookie、密码与书签。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache" },
+      { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache" },
+      { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache" },
+      { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Service Worker\\CacheStorage" },
+      { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\GrShaderCache" },
+      { "path": "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\ShaderCache" }
+    ]
+  },
+  {
+    "id": "br_firefox_cache",
+    "name": "Mozilla Firefox 浏览器缓存",
+    "category": "browser",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 Firefox cache2 磁盘缓存与启动缓存，保留配置、书签和登录态。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2" },
+      { "path": "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\startupCache" },
+      { "path": "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\thumbnails" }
+    ]
+  },
+  {
+    "id": "br_other_chromium",
+    "name": "Brave / Vivaldi / WebView2 缓存",
+    "category": "browser",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 Brave、Vivaldi、系统 WebView2 及 WinINet 网页临时缓存。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Cache" },
+      { "path": "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Code Cache" },
+      { "path": "%LOCALAPPDATA%\\Vivaldi\\User Data\\*\\Cache" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache" }
+    ]
+  },
+
+  {
+    "id": "im_wechat_cache",
+    "name": "微信临时缓存与日志（不动聊天记录）",
+    "category": "office_im",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "仅清理微信运行日志、小程序/内置浏览器缓存与临时目录，绝不删除聊天记录与接收文件。",
+    "action": "files",
+    "targets": [
+      { "path": "%APPDATA%\\Tencent\\WeChat\\log" },
+      { "path": "%APPDATA%\\Tencent\\WeChat\\All Users\\CefResources" },
+      { "path": "%USERPROFILE%\\Documents\\WeChat Files\\*\\FileStorage\\Cache" },
+      { "path": "%USERPROFILE%\\Documents\\WeChat Files\\*\\FileStorage\\Temp" },
+      { "path": "%USERPROFILE%\\Documents\\xwechat_files\\*\\temp" },
+      { "path": "%USERPROFILE%\\Documents\\xwechat_files\\*\\cache" }
+    ]
+  },
+  {
+    "id": "im_qq_cache",
+    "name": "QQ / QQNT 临时与日志缓存",
+    "category": "office_im",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 QQ/TIM/QQNT 临时运行文件与客户端日志，不影响聊天记录与已保存文件。",
+    "action": "files",
+    "targets": [
+      { "path": "%APPDATA%\\Tencent\\QQ\\Temp" },
+      { "path": "%APPDATA%\\Tencent\\Logs" },
+      { "path": "%APPDATA%\\Tencent\\Users\\*\\WinTemp" },
+      { "path": "%LOCALAPPDATA%\\Tencent\\QQNT\\Cache" }
+    ]
+  },
+  {
+    "id": "im_wecom_feishu_ding",
+    "name": "企业微信 / 飞书 / 钉钉客户端缓存",
+    "category": "office_im",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理主流协同办公软件的日志与界面缓存，保留个人文件与本地数据库。",
+    "action": "files",
+    "targets": [
+      { "path": "%APPDATA%\\Tencent\\WXWork\\Log" },
+      { "path": "%USERPROFILE%\\Documents\\WXWork\\*\\Cache" },
+      { "path": "%APPDATA%\\LarkShell\\Cache" },
+      { "path": "%APPDATA%\\LarkShell\\Code Cache" },
+      { "path": "%APPDATA%\\DingTalk\\Cache" },
+      { "path": "%APPDATA%\\DingTalk\\logs" }
+    ]
+  },
+  {
+    "id": "off_wps_office",
+    "name": "WPS / Microsoft Office 缓存",
+    "category": "office_im",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理 WPS 云文档缓存与 Office 文件缓存，不影响你已保存到本地的文档。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Kingsoft\\WPS Office\\kso_cache" },
+      { "path": "%APPDATA%\\kingsoft\\office6\\backup_tmp" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\OfficeFileCache" }
+    ]
+  },
+  {
+    "id": "im_netdisk_logs",
+    "name": "百度网盘 / 夸克 / 迅雷日志与缓存",
+    "category": "office_im",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理常见下载器与网盘客户端的运行日志与临时数据。",
+    "action": "files",
+    "targets": [
+      { "path": "%APPDATA%\\BaiduYunGuanjia\\logs" },
+      { "path": "%APPDATA%\\BaiduYunKernel\\Data" },
+      { "path": "%LOCALAPPDATA%\\Quark\\Cache" }
+    ]
+  },
+
+  {
+    "id": "dev_vscode_cursor",
+    "name": "VS Code / Cursor 编辑器缓存与日志",
+    "category": "developer",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理编辑器网页缓存、V8 编译缓存与历史日志，保留所有设置、扩展和工作区记录。",
+    "action": "files",
+    "targets": [
+      { "path": "%APPDATA%\\Code\\Cache" },
+      { "path": "%APPDATA%\\Code\\CachedData" },
+      { "path": "%APPDATA%\\Code\\Code Cache" },
+      { "path": "%APPDATA%\\Code\\GPUCache" },
+      { "path": "%APPDATA%\\Code\\logs" },
+      { "path": "%APPDATA%\\Cursor\\Cache" },
+      { "path": "%APPDATA%\\Cursor\\CachedData" },
+      { "path": "%APPDATA%\\Cursor\\Code Cache" },
+      { "path": "%APPDATA%\\Cursor\\logs" }
+    ]
+  },
+  {
+    "id": "dev_vs_cache",
+    "name": "Visual Studio 日志与组件模型缓存",
+    "category": "developer",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 Visual Studio 历史日志与可重建的 ComponentModelCache。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Microsoft\\VisualStudio\\SettingsLogs" },
+      { "path": "%LOCALAPPDATA%\\Microsoft\\VisualStudio\\*\\ComponentModelCache" }
+    ]
+  },
+  {
+    "id": "dev_npm_pnpm_yarn",
+    "name": "Node.js 包缓存 (npm / pnpm / yarn)",
+    "category": "developer",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理全局下载的 JS/TS 依赖包缓存（常见占用 2–15 GB），不影响已有项目的 node_modules。",
+    "warning": "清理后下次执行新项目 install 时需要重新从网络下载包。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\npm-cache" },
+      { "path": "%APPDATA%\\npm-cache" },
+      { "path": "%LOCALAPPDATA%\\pnpm\\store" },
+      { "path": "%LOCALAPPDATA%\\Yarn\\Cache" }
+    ]
+  },
+  {
+    "id": "dev_pip_uv_conda",
+    "name": "Python 包缓存 (pip / uv / conda)",
+    "category": "developer",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理 pip wheel 缓存、uv 全局缓存与 conda 下载包缓存。",
+    "warning": "不影响已安装环境；重新安装依赖时需再次下载。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\pip\\Cache" },
+      { "path": "%LOCALAPPDATA%\\uv\\cache" },
+      { "path": "%USERPROFILE%\\.conda\\pkgs" }
+    ]
+  },
+  {
+    "id": "dev_cargo_rust",
+    "name": "Rust Cargo 注册表与源码缓存",
+    "category": "developer",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理 .cargo\\registry 下的 crate 归档与解压源码缓存。",
+    "action": "files",
+    "targets": [
+      { "path": "%USERPROFILE%\\.cargo\\registry\\cache" },
+      { "path": "%USERPROFILE%\\.cargo\\registry\\src" }
+    ]
+  },
+  {
+    "id": "dev_jetbrains",
+    "name": "JetBrains IDE 索引缓存与日志",
+    "category": "developer",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理 IntelliJ / PyCharm / WebStorm / CLion 等 IDE 的 caches 与 log 目录。",
+    "warning": "下次打开项目时会短暂重新建立索引。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\JetBrains\\*\\caches" },
+      { "path": "%LOCALAPPDATA%\\JetBrains\\*\\log" },
+      { "path": "%LOCALAPPDATA%\\JetBrains\\*\\tmp" }
+    ]
+  },
+  {
+    "id": "dev_go_cache",
+    "name": "Go 编译构建缓存 (go-build)",
+    "category": "developer",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理 Go 工具链编译中间产物缓存。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\go-build" }
+    ]
+  },
+  {
+    "id": "dev_nuget_gradle_maven",
+    "name": "NuGet / Gradle / Maven 本地仓库缓存",
+    "category": "developer",
+    "risk": "advanced",
+    "default_checked": false,
+    "description": "清理 .NET NuGet、Java Gradle 及 Maven 的本地下载包缓存（体积通常很大）。",
+    "warning": "离线构建会受影响，下次编译项目时将重新联网拉取依赖。",
+    "action": "files",
+    "targets": [
+      { "path": "%USERPROFILE%\\.nuget\\packages" },
+      { "path": "%USERPROFILE%\\.gradle\\caches" },
+      { "path": "%USERPROFILE%\\.m2\\repository" }
+    ]
+  },
+
+  {
+    "id": "gpu_nvidia",
+    "name": "NVIDIA 驱动安装包与着色器缓存",
+    "category": "gpu_media",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 NVIDIA 驱动解压残余、下载器安装包与 DX/GL 着色器缓存。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemDrive%\\NVIDIA" },
+      { "path": "%ProgramData%\\NVIDIA Corporation\\Downloader" },
+      { "path": "%LOCALAPPDATA%\\NVIDIA\\DXCache" },
+      { "path": "%LOCALAPPDATA%\\NVIDIA\\GLCache" },
+      { "path": "%LOCALAPPDATA%\\NVIDIA Corporation\\NV_Cache" }
+    ]
+  },
+  {
+    "id": "gpu_amd_intel",
+    "name": "AMD / Intel 驱动解压与着色器缓存",
+    "category": "gpu_media",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "清理 AMD/Intel 显卡驱动解压残余及着色器缓存。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemDrive%\\AMD" },
+      { "path": "%SystemDrive%\\Intel" },
+      { "path": "%LOCALAPPDATA%\\AMD\\DxCache" },
+      { "path": "%LOCALAPPDATA%\\AMD\\GLCache" },
+      { "path": "%LOCALAPPDATA%\\Intel\\ShaderCache" }
+    ]
+  },
+  {
+    "id": "game_steam_epic",
+    "name": "Steam / Epic 启动器网页与日志缓存",
+    "category": "gpu_media",
+    "risk": "safe",
+    "default_checked": true,
+    "description": "仅清理商店页面缓存与日志，绝不触碰游戏本体与存档。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Steam\\htmlcache" },
+      { "path": "%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache_4430" },
+      { "path": "%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\Logs" }
+    ]
+  },
+  {
+    "id": "media_music_video",
+    "name": "网易云 / QQ音乐 / 剪映媒体缓存",
+    "category": "gpu_media",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理在线试听缓存与视频剪辑预览缓存，不删除已下载歌曲与剪辑工程。",
+    "action": "files",
+    "targets": [
+      { "path": "%LOCALAPPDATA%\\Netease\\CloudMusic\\Cache" },
+      { "path": "%APPDATA%\\Tencent\\QQMusic\\Cache" },
+      { "path": "%LOCALAPPDATA%\\JianyingPro\\User Data\\Cache" }
+    ]
+  },
+
+  {
+    "id": "leg_adobe_cache",
+    "name": "Adobe 媒体与峰值缓存 (PR / AE / PS)",
+    "category": "legacy_backup",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理 Adobe 创意套件产生的 Media Cache 与 Peak Files，常占数十 GB，重新打开工程可自动重建。",
+    "action": "files",
+    "targets": [
+      { "path": "%APPDATA%\\Adobe\\Common\\Media Cache" },
+      { "path": "%APPDATA%\\Adobe\\Common\\Media Cache Files" },
+      { "path": "%APPDATA%\\Adobe\\Common\\Peak Files" }
+    ]
+  },
+  {
+    "id": "leg_driver_unpack",
+    "name": "OEM 驱动解压残留 (DRIVERS / SWSetup)",
+    "category": "legacy_backup",
+    "risk": "recommended",
+    "default_checked": false,
+    "description": "清理品牌机装机或升级驱动后残留在 C 盘根目录的临时解压包。",
+    "action": "files",
+    "targets": [
+      { "path": "%SystemDrive%\\DRIVERS" },
+      { "path": "%SystemDrive%\\SWSetup" }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+release/
+*.log
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.tmp
