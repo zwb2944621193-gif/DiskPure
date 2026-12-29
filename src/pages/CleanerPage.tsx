@@ -16,6 +16,7 @@ import {
   Upload,
 } from "lucide-react";
 import { api, formatBytes, formatDuration } from "../lib/api";
+import { formatScanClock } from "../lib/scanCache";
 import type {
   CleanExecutionReport,
   OrphanLeftoverReport,
@@ -62,6 +63,7 @@ export const CleanerPage: React.FC<CleanerPageProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<"rules" | "orphans">("rules");
   const [results, setResults] = useState<RuleScanResult[]>([]);
+  const [lastScannedAt, setLastScannedAt] = useState<Date | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [category, setCategory] = useState<string>("all");
@@ -109,18 +111,33 @@ export const CleanerPage: React.FC<CleanerPageProps> = ({
     return { count: orphanSelected.size, bytes };
   }, [orphanReport, orphanSelected]);
 
+  const pruneOrphansLocally = (removedPaths: string[]) => {
+    const rmSet = new Set(removedPaths.map((p) => p.toLowerCase()));
+    setOrphanReport((prev) => {
+      if (!prev) return prev;
+      const items = prev.items.filter((it) => !rmSet.has(it.path.toLowerCase()));
+      return {
+        ...prev,
+        items,
+        total_bytes: items.reduce((s, i) => s + i.size_bytes, 0),
+        high_confidence_bytes: items
+          .filter((i) => i.confidence === "high")
+          .reduce((s, i) => s + i.size_bytes, 0),
+      };
+    });
+    setOrphanSelected(new Set());
+  };
+
   const handleCleanOrphans = async () => {
     if (orphanSelected.size === 0) return;
+    const chosen = Array.from(orphanSelected);
     setCleaning(true);
     setErrorMsg(null);
     try {
-      const msg = await api.cleanOrphanAppLeftovers(
-        Array.from(orphanSelected),
-        useRecycleBin
-      );
+      const msg = await api.cleanOrphanAppLeftovers(chosen, useRecycleBin);
       setOrphanFeedback(msg);
+      pruneOrphansLocally(chosen);
       onRefreshOverview();
-      await runOrphanScan();
     } catch (e) {
       setErrorMsg(String(e));
     } finally {
@@ -130,17 +147,18 @@ export const CleanerPage: React.FC<CleanerPageProps> = ({
 
   const handleQuarantineOrphans = async () => {
     if (orphanSelected.size === 0) return;
+    const chosen = Array.from(orphanSelected);
     setCleaning(true);
     setErrorMsg(null);
     try {
       const msg = await api.quarantinePaths(
-        Array.from(orphanSelected),
+        chosen,
         "cleaner",
         "历史已卸载应用残留目录"
       );
       setOrphanFeedback(msg);
+      pruneOrphansLocally(chosen);
       onRefreshOverview();
-      await runOrphanScan();
     } catch (e) {
       setErrorMsg(String(e));
     } finally {
@@ -180,6 +198,7 @@ export const CleanerPage: React.FC<CleanerPageProps> = ({
     try {
       const data = await api.scanCleanRules();
       setResults(data);
+      setLastScannedAt(new Date());
       const nextSel = new Set<string>();
       for (const item of data) {
         if (item.rule.default_checked && item.total_bytes > 0) {
@@ -285,11 +304,24 @@ export const CleanerPage: React.FC<CleanerPageProps> = ({
         useRecycleBin
       );
       setReport(rep);
-      onRefreshOverview();
-      // Re-scan to show accurate remaining space
-      const fresh = await api.scanCleanRules();
-      setResults(fresh);
+      // Optimistically update cleaned rules locally without triggering a full disk rescan
+      const summaryById = new Map(rep.rule_summaries.map((s) => [s.rule_id, s]));
+      setResults((prev) =>
+        prev.map((item) => {
+          const sum = summaryById.get(item.rule.id);
+          if (!sum) return item;
+          const remBytes = Math.max(0, item.total_bytes - sum.reclaimed_bytes);
+          const remFiles = Math.max(0, item.file_count - sum.deleted_files);
+          return {
+            ...item,
+            total_bytes: remBytes,
+            file_count: remFiles,
+            hits: remBytes === 0 ? [] : item.hits,
+          };
+        })
+      );
       setSelectedIds(new Set());
+      onRefreshOverview();
     } catch (e) {
       setErrorMsg(String(e));
     } finally {
@@ -314,6 +346,11 @@ export const CleanerPage: React.FC<CleanerPageProps> = ({
           <h1 className="text-lg font-semibold text-slate-900">全量垃圾清理</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             覆盖系统缓存、浏览器、微信/办公、开发者依赖与显卡残余，所有命中路径透明可查
+            {lastScannedAt && (
+              <span className="ml-2 text-teal-700 tabular-nums">
+                · 缓存于 {formatScanClock(lastScannedAt)}（切换板块不重扫）
+              </span>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">

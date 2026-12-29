@@ -92,7 +92,7 @@ export const api = {
   scanAiProjects: () => invoke<AiScanReport>("scan_ai_projects"),
   cleanAiPaths: (
     paths: string[],
-    mode: "caches_only" | "full_delete",
+    mode: "caches_only" | "full_delete" | "quarantine",
     useRecycleBin: boolean
   ) =>
     invoke<AiCleanResult>("clean_ai_paths", {

@@ -12,6 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { api, formatBytes, formatDuration } from "../lib/api";
+import { scanCache } from "../lib/scanCache";
 import { Treemap } from "../components/Treemap";
 import type { DirNode, DriveInfo, GameEntry, SpaceAnalysisResult } from "../types";
 
@@ -50,13 +51,16 @@ export const AnalyzerPage: React.FC<AnalyzerPageProps> = ({
   const [subTab, setSubTab] = useState<"folders" | "files" | "extensions">(
     "folders"
   );
-  const [gameHints, setGameHints] = useState<GameEntry[]>([]);
+  const [gameHints, setGameHints] = useState<GameEntry[]>(
+    () => scanCache.getGames() ?? []
+  );
 
   useEffect(() => {
-    void api
-      .scanGameSpace()
-      .then((res) => setGameHints(res.games))
-      .catch(() => {});
+    // Reuse shared cache instead of redundantly scanning game libraries on mount
+    const unsubscribe = scanCache.subscribeGames((games) => {
+      setGameHints(games);
+    });
+    return unsubscribe;
   }, []);
 
   const gamePathLabelMap = useMemo(() => {

@@ -7,7 +7,7 @@
 基于 **Rust + Tauri v2 + React + Tailwind CSS** 构建 · 单文件绿色便携（约 4.3 MB）· 零内核驱动 · 全程可撤销可审计
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0F766E?style=flat-square)](https://github.com/zwb2944621193-gif/DiskPure/releases)
-[![Release](https://img.shields.io/badge/Version-v1.1.0-0369A1?style=flat-square)](https://github.com/zwb2944621193-gif/DiskPure/releases)
+[![Release](https://img.shields.io/badge/Version-v1.2.0-0369A1?style=flat-square)](https://github.com/zwb2944621193-gif/DiskPure/releases)
 [![Tech](https://img.shields.io/badge/Built%20With-Rust%20%2B%20Tauri%20v2-1E293B?style=flat-square)](#从源码构建)
 [![License](https://img.shields.io/badge/License-MIT-15803D?style=flat-square)](./LICENSE)
 
@@ -31,7 +31,7 @@
 | 模块 | 核心能力 |
 | :--- | :--- |
 | **1. 全量垃圾清理 + 历史应用残留检查** | 内置 37 条透明 JSON 规则，覆盖 Windows 系统缓存/日志/WER/原生 DISM WinSxS、主流浏览器缓存（严禁触碰 Cookie/密码/书签）、微信/QQ/飞书/钉钉/WPS 缓存（不动聊天记录）、开发者缓存及显卡影音缓存；支持导入自定义 JSON 规则；内置**历史已卸载应用残留检查**（交叉比对已安装清单、快捷方式与活跃度，揪出 AppData / Program Files 孤儿目录）。 |
-| **2. AI 项目智能归类与清理** | 专为 C 盘塞满 AI 项目与工作区的开发者打造：自动将同一项目的源码、备份、worktree、前端/后端目录归类成项目组，自动提取**创建时间**并解析 `README` / `package.json` / `pyproject.toml` / `Cargo.toml` / 模型权重概括**主要内容**；支持**「仅清依赖与构建缓存（保留源码）」**、移入回收站、无损搬家或无损压缩。 |
+| **2. AI 项目智能归类与清理** | 专为 C 盘塞满 AI 项目与工作区的开发者打造：自动将同一项目的源码、备份、worktree、前端/后端目录归类成项目组，展示**创建时间**并解析**主要内容**；支持只读比对 T3 Code / Antigravity / Claude Code 会话索引，自动揪出**「对应会话已删除的项目/Worktree/脑图缓存」**及**「中途被淘汰的旧版与临时文件」**并主动询问用户确认清理；支持「仅清依赖缓存（保源码）」、安全隔离、无损搬家与无损压缩。 |
 | **3. 散落软件归整治理** | 解决软件未单独建文件夹、散落在 `D:\` / `E:\` 等盘符根目录的顽疾：通过 Win32 PE 版本签名、安装时间聚簇、注册表与桌面/开始菜单 `.lnk` 快捷方式反查，把散落文件与运行库碎片自动按软件聚类，支持**一键收纳至独立文件夹 + 自动修复快捷方式 + 随时一键还原原位**，也可直接调用官方卸载。 |
 | **4. 游戏空间标注与精彩时刻专清** | 自动解析跨盘 **Steam**（`libraryfolders.vdf` / `appmanifest_*.acf`）与 **WeGame**（`WeGameApps\rail_apps` / `rail_game_identify.json`），中英文实名标注具体游戏名、多盘重复安装提醒、创意工坊/着色器/`_CommonRedist` 冗余运行库清理；重点扫描**无畏契约（无畏时刻 / ACLOS 高光缓存 / val_helper 截图）**、三角洲行动录制、NVIDIA ShadowPlay、AMD ReLive、Xbox Game Bar、Razer Cortex、Steam 录制，支持预览与勾选批量删除。 |
 | **5. 高级瘦身工具箱** | ① **NTFS 无损透明压缩**（`XPRESS4K/8K/16K/LZX`）：不删文件、游戏与软件照常运行直接省出 20%–55% 空间，支持一键还原解压；<br>② **精确重复大文件去重**：按体积 → 首尾 8KB → 全文件 SHA-256 三阶段 100% 字节级精确校验，强制每组保留至少 1 份原件；<br>③ **WSL2 / Docker 虚拟磁盘（`ext4.vhdx`）无损压实瘦身**。 |
@@ -45,7 +45,7 @@
 
 ## 快速使用（绿色便携版）
 
-1. 前往 [Releases](https://github.com/zwb2944621193-gif/DiskPure/releases) 下载最新 **`DiskPure-v1.1.0-Portable.exe`**。
+1. 前往 [Releases](https://github.com/zwb2944621193-gif/DiskPure/releases) 下载最新 **`DiskPure-v1.2.0-Portable.exe`**。
 2. 无需安装，双击即可运行（需 Windows 10 / 11 64 位，系统已内置 WebView2 运行时）。
 3. **权限提示**：
    - 日常垃圾清理、AI 项目清理、空间分析、散落归整、游戏录制清理、无损压缩均可在**普通用户权限**下直接使用；

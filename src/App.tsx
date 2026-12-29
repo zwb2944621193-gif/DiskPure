@@ -41,10 +41,23 @@ const NAV_ITEMS: { id: PageTab; label: string; icon: React.ComponentType<{ class
 
 export default function App() {
   const [tab, setTab] = useState<PageTab>("cleaner");
+  const [visitedTabs, setVisitedTabs] = useState<Set<PageTab>>(
+    () => new Set<PageTab>(["cleaner"])
+  );
   const [overview, setOverview] = useState<SystemOverview | null>(null);
   const [moverSeedPath, setMoverSeedPath] = useState("");
   const [unlockerSeedPath, setUnlockerSeedPath] = useState("");
   const [compressSeedPath, setCompressSeedPath] = useState("");
+
+  const switchTab = useCallback((next: PageTab) => {
+    setTab(next);
+    setVisitedTabs((prev) => {
+      if (prev.has(next)) return prev;
+      const copy = new Set(prev);
+      copy.add(next);
+      return copy;
+    });
+  }, []);
 
   const refreshOverview = useCallback(async () => {
     try {
@@ -61,17 +74,17 @@ export default function App() {
 
   const handleSendToMover = (path: string) => {
     setMoverSeedPath(path);
-    setTab("mover");
+    switchTab("mover");
   };
 
   const handleSendToUnlocker = (path: string) => {
     setUnlockerSeedPath(path);
-    setTab("unlocker");
+    switchTab("unlocker");
   };
 
   const handleSendToCompress = (path: string) => {
     setCompressSeedPath(path);
-    setTab("toolbox");
+    switchTab("toolbox");
   };
 
   const sysDrive =
@@ -108,7 +121,7 @@ export default function App() {
             return (
               <button
                 key={item.id}
-                onClick={() => setTab(item.id)}
+                onClick={() => switchTab(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   active
                     ? "bg-white text-teal-800 shadow-xs border border-slate-200/90 font-semibold"
@@ -172,63 +185,83 @@ export default function App() {
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 min-w-0 h-full overflow-hidden">
-        {tab === "cleaner" && (
-          <CleanerPage onRefreshOverview={() => void refreshOverview()} />
+      {/* Main Content — Keep-Alive mounted tabs prevent redundant disk rescans on navigation */}
+      <main className="flex-1 min-w-0 h-full overflow-hidden relative">
+        {visitedTabs.has("cleaner") && (
+          <div className={tab === "cleaner" ? "h-full w-full" : "hidden"}>
+            <CleanerPage onRefreshOverview={() => void refreshOverview()} />
+          </div>
         )}
-        {tab === "ai_projects" && (
-          <AiProjectsPage
-            onRefreshOverview={() => void refreshOverview()}
-            onSendToMover={handleSendToMover}
-            onSendToCompress={handleSendToCompress}
-          />
+        {visitedTabs.has("ai_projects") && (
+          <div className={tab === "ai_projects" ? "h-full w-full" : "hidden"}>
+            <AiProjectsPage
+              onRefreshOverview={() => void refreshOverview()}
+              onSendToMover={handleSendToMover}
+              onSendToCompress={handleSendToCompress}
+            />
+          </div>
         )}
-        {tab === "scatter" && (
-          <ScatterPage
-            drives={overview?.drives ?? []}
-            onRefreshOverview={() => void refreshOverview()}
-          />
+        {visitedTabs.has("scatter") && (
+          <div className={tab === "scatter" ? "h-full w-full" : "hidden"}>
+            <ScatterPage
+              drives={overview?.drives ?? []}
+              onRefreshOverview={() => void refreshOverview()}
+            />
+          </div>
         )}
-        {tab === "games" && (
-          <GamesPage
-            onRefreshOverview={() => void refreshOverview()}
-            onSendToMover={handleSendToMover}
-            onSendToCompress={handleSendToCompress}
-          />
+        {visitedTabs.has("games") && (
+          <div className={tab === "games" ? "h-full w-full" : "hidden"}>
+            <GamesPage
+              onRefreshOverview={() => void refreshOverview()}
+              onSendToMover={handleSendToMover}
+              onSendToCompress={handleSendToCompress}
+            />
+          </div>
         )}
-        {tab === "toolbox" && (
-          <ToolboxPage
-            drives={overview?.drives ?? []}
-            initialCompressPath={compressSeedPath}
-            onRefreshOverview={() => void refreshOverview()}
-          />
+        {visitedTabs.has("toolbox") && (
+          <div className={tab === "toolbox" ? "h-full w-full" : "hidden"}>
+            <ToolboxPage
+              drives={overview?.drives ?? []}
+              initialCompressPath={compressSeedPath}
+              onRefreshOverview={() => void refreshOverview()}
+            />
+          </div>
         )}
-        {tab === "analyzer" && (
-          <AnalyzerPage
-            drives={overview?.drives ?? []}
-            onSendToMover={handleSendToMover}
-            onSendToUnlocker={handleSendToUnlocker}
-            onOpenGames={() => setTab("games")}
-          />
+        {visitedTabs.has("analyzer") && (
+          <div className={tab === "analyzer" ? "h-full w-full" : "hidden"}>
+            <AnalyzerPage
+              drives={overview?.drives ?? []}
+              onSendToMover={handleSendToMover}
+              onSendToUnlocker={handleSendToUnlocker}
+              onOpenGames={() => switchTab("games")}
+            />
+          </div>
         )}
-        {tab === "mover" && (
-          <MoverPage
-            initialSourcePath={moverSeedPath}
-            onRefreshOverview={() => void refreshOverview()}
-          />
+        {visitedTabs.has("mover") && (
+          <div className={tab === "mover" ? "h-full w-full" : "hidden"}>
+            <MoverPage
+              initialSourcePath={moverSeedPath}
+              onRefreshOverview={() => void refreshOverview()}
+            />
+          </div>
         )}
-        {tab === "unlocker" && (
-          <UnlockerPage initialTargetPath={unlockerSeedPath} />
+        {visitedTabs.has("unlocker") && (
+          <div className={tab === "unlocker" ? "h-full w-full" : "hidden"}>
+            <UnlockerPage initialTargetPath={unlockerSeedPath} />
+          </div>
         )}
-        {tab === "uninstaller" && (
-          <UninstallerPage onRefreshOverview={() => void refreshOverview()} />
+        {visitedTabs.has("uninstaller") && (
+          <div className={tab === "uninstaller" ? "h-full w-full" : "hidden"}>
+            <UninstallerPage onRefreshOverview={() => void refreshOverview()} />
+          </div>
         )}
-        {tab === "audit" && (
-          <AuditPage
-            logPath={overview?.log_path ?? ""}
-            onRefreshOverview={() => void refreshOverview()}
-          />
+        {visitedTabs.has("audit") && (
+          <div className={tab === "audit" ? "h-full w-full" : "hidden"}>
+            <AuditPage
+              logPath={overview?.log_path ?? ""}
+              onRefreshOverview={() => void refreshOverview()}
+            />
+          </div>
         )}
       </main>
     </div>

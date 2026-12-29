@@ -1,6 +1,6 @@
 [package]
 name = "diskpure"
-version = "1.1.0"
+version = "1.2.0"
 description = "Safe, lightweight, transparent Windows disk cleaner & storage manager"
 authors = ["DiskPure"]
 edition = "2021"
@@ -28,6 +28,7 @@ winreg = "0.52"
 junction = "1.2"
 uuid = { version = "1", features = ["v4"] }
 sha2 = "0.10"
+rusqlite = { version = "0.32", features = ["bundled"] }
 
 [dependencies.windows]
 version = "0.58"

@@ -126,6 +126,31 @@ export const ScatterPage: React.FC<ScatterPageProps> = ({
     }));
   };
 
+  const pruneScatterEntriesLocally = (removedPaths: string[]) => {
+    const rmSet = new Set(removedPaths.map((p) => p.toLowerCase()));
+    setReport((prev) => {
+      if (!prev) return prev;
+      const groups = prev.groups
+        .map((g) => {
+          const entries = g.entries.filter(
+            (e) => !rmSet.has(e.path.toLowerCase())
+          );
+          return {
+            ...g,
+            entries,
+            total_bytes: entries.reduce((s, e) => s + e.size_bytes, 0),
+          };
+        })
+        .filter((g) => g.entries.length > 0);
+      return {
+        ...prev,
+        groups,
+        total_scattered_items: groups.reduce((s, g) => s + g.entries.length, 0),
+        total_scattered_bytes: groups.reduce((s, g) => s + g.total_bytes, 0),
+      };
+    });
+  };
+
   const handleOrganize = async (group: ScatterAppGroup) => {
     const chosen = Array.from(groupChecked[group.group_id] ?? []);
     const targetDir = (
@@ -147,8 +172,8 @@ export const ScatterPage: React.FC<ScatterPageProps> = ({
         ok: true,
         text: `已将「${rec.app_name}」的 ${rec.moved_entries.length} 个散落文件/目录安全收纳至 ${rec.target_dir}，并同步修复了 ${rec.updated_shortcuts.length} 个快捷方式。若软件运行异常，可在下方管理台随时「一键还原」。`,
       });
+      pruneScatterEntriesLocally(chosen);
       await loadRecords();
-      await runScan();
       onRefreshOverview();
     } catch (e) {
       setFeedback({ ok: false, text: String(e) });
@@ -165,7 +190,7 @@ export const ScatterPage: React.FC<ScatterPageProps> = ({
     try {
       const msg = await api.deleteScatterEntries(chosen, true);
       setFeedback({ ok: true, text: msg });
-      await runScan();
+      pruneScatterEntriesLocally(chosen);
       onRefreshOverview();
     } catch (e) {
       setFeedback({ ok: false, text: String(e) });

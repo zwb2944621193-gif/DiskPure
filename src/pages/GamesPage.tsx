@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { api, formatBytes, formatDuration } from "../lib/api";
+import { formatScanClock, scanCache } from "../lib/scanCache";
 import type { GameClipItem, GameSpaceReport } from "../types";
 
 interface GamesPageProps {
@@ -34,6 +35,7 @@ export const GamesPage: React.FC<GamesPageProps> = ({
   onSendToCompress,
 }) => {
   const [report, setReport] = useState<GameSpaceReport | null>(null);
+  const [lastScannedAt, setLastScannedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<"games" | "clips" | "caches">("games");
@@ -57,6 +59,8 @@ export const GamesPage: React.FC<GamesPageProps> = ({
     try {
       const data = await api.scanGameSpace();
       setReport(data);
+      setLastScannedAt(new Date());
+      scanCache.setGames(data.games);
       setSelectedClips(new Set());
     } catch (e) {
       setFeedback({ ok: false, text: String(e) });
@@ -167,12 +171,75 @@ export const GamesPage: React.FC<GamesPageProps> = ({
       let msg = "";
       if (req.kind === "clips" && req.paths) {
         msg = await api.deleteGameClips(req.paths, useRecycleBin);
+        const rmSet = new Set(req.paths.map((p) => p.toLowerCase()));
+        setReport((prev) => {
+          if (!prev) return prev;
+          const clip_groups = prev.clip_groups
+            .map((grp) => {
+              const clips = grp.clips.filter(
+                (c) => !rmSet.has(c.path.toLowerCase())
+              );
+              return {
+                ...grp,
+                clips,
+                clip_count: clips.length,
+                total_bytes: clips.reduce((s, c) => s + c.size_bytes, 0),
+              };
+            })
+            .filter((grp) => grp.clips.length > 0);
+          return {
+            ...prev,
+            clip_groups,
+            total_clip_bytes: clip_groups.reduce(
+              (s, g) => s + g.total_bytes,
+              0
+            ),
+          };
+        });
+        setSelectedClips(new Set());
       } else if (req.kind === "target" && req.targetPath && req.label) {
         msg = await api.deleteGameTarget(req.targetPath, req.label, useRecycleBin);
+        const rmLower = req.targetPath.toLowerCase();
+        setReport((prev) => {
+          if (!prev) return prev;
+          const platform_caches = prev.platform_caches.filter(
+            (c) => c.path.toLowerCase() !== rmLower
+          );
+          const games = prev.games
+            .filter((g) => g.install_path.toLowerCase() !== rmLower)
+            .map((g) => ({
+              ...g,
+              workshop_bytes:
+                g.workshop_path?.toLowerCase() === rmLower ? 0 : g.workshop_bytes,
+              workshop_path:
+                g.workshop_path?.toLowerCase() === rmLower ? null : g.workshop_path,
+              shadercache_bytes:
+                g.shadercache_path?.toLowerCase() === rmLower
+                  ? 0
+                  : g.shadercache_bytes,
+              shadercache_path:
+                g.shadercache_path?.toLowerCase() === rmLower
+                  ? null
+                  : g.shadercache_path,
+            }));
+          scanCache.setGames(games);
+          return {
+            ...prev,
+            games,
+            platform_caches,
+            total_game_bytes: games.reduce(
+              (s, g) => s + g.size_bytes + g.workshop_bytes + g.shadercache_bytes,
+              0
+            ),
+            total_cache_bytes: platform_caches.reduce(
+              (s, c) => s + c.size_bytes,
+              0
+            ),
+          };
+        });
       }
       setFeedback({ ok: true, text: msg });
       onRefreshOverview();
-      await runScan();
     } catch (e) {
       setFeedback({ ok: false, text: String(e) });
     } finally {
@@ -196,6 +263,11 @@ export const GamesPage: React.FC<GamesPageProps> = ({
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             精准实名标注 Steam 与 WeGame 每款游戏的磁盘占用、多盘重复安装、创意工坊与着色器缓存，并专清无畏时刻等游戏录制视频
+            {lastScannedAt && (
+              <span className="ml-2 text-teal-700 tabular-nums">
+                · 缓存于 {formatScanClock(lastScannedAt)}（切换板块不重扫）
+              </span>
+            )}
           </p>
         </div>
 

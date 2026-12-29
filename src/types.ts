@@ -234,10 +234,40 @@ export interface AiProjectGroup {
   items: AiProjectItem[];
 }
 
+export interface DeletedSessionFinding {
+  id: string;
+  kind: "deleted_project" | "deleted_worktree" | "deleted_brain" | "orphan_claude_session" | string;
+  tool_name: string;
+  title: string;
+  path: string;
+  size_bytes: number;
+  file_count: number;
+  created_at: string;
+  deleted_at: string;
+  reason: string;
+}
+
+export interface SupersededFileFinding {
+  id: string;
+  project_name: string;
+  name: string;
+  path: string;
+  is_dir: boolean;
+  size_bytes: number;
+  modified_at: string;
+  category: "older_version" | "backup_archive" | "temp_artifact" | "abandoned_draft" | string;
+  replaced_by?: string | null;
+  reason: string;
+}
+
 export interface AiScanReport {
   groups: AiProjectGroup[];
   total_bytes: number;
   total_reclaimable_bytes: number;
+  deleted_sessions: DeletedSessionFinding[];
+  superseded_files: SupersededFileFinding[];
+  deleted_sessions_bytes: number;
+  superseded_files_bytes: number;
   scanned_roots: string[];
   duration_ms: number;
 }

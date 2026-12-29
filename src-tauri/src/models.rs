@@ -290,10 +290,42 @@ pub struct AiProjectGroup {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DeletedSessionFinding {
+    pub id: String,
+    pub kind: String,      // "deleted_project" | "deleted_worktree" | "deleted_brain" | "orphan_claude_session"
+    pub tool_name: String, // "T3 Code" | "Antigravity" | "Claude Code"
+    pub title: String,
+    pub path: String,
+    pub size_bytes: u64,
+    pub file_count: u64,
+    pub created_at: String,
+    pub deleted_at: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SupersededFileFinding {
+    pub id: String,
+    pub project_name: String,
+    pub name: String,
+    pub path: String,
+    pub is_dir: bool,
+    pub size_bytes: u64,
+    pub modified_at: String,
+    pub category: String, // "older_version" | "backup_archive" | "temp_artifact" | "abandoned_draft"
+    pub replaced_by: Option<String>,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AiScanReport {
     pub groups: Vec<AiProjectGroup>,
     pub total_bytes: u64,
     pub total_reclaimable_bytes: u64,
+    pub deleted_sessions: Vec<DeletedSessionFinding>,
+    pub superseded_files: Vec<SupersededFileFinding>,
+    pub deleted_sessions_bytes: u64,
+    pub superseded_files_bytes: u64,
     pub scanned_roots: Vec<String>,
     pub duration_ms: u64,
 }

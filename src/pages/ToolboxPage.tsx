@@ -242,16 +242,43 @@ export const ToolboxPage: React.FC<ToolboxPageProps> = ({
 
   const handleCleanDups = async () => {
     if (selectedDups.size === 0) return;
+    const chosen = Array.from(selectedDups);
     setDupCleaning(true);
     setFeedback(null);
     try {
-      const msg = await api.cleanDuplicateFiles(
-        Array.from(selectedDups),
-        dupCleanMode
-      );
+      const msg = await api.cleanDuplicateFiles(chosen, dupCleanMode);
       setFeedback({ ok: true, text: msg });
+      const rmSet = new Set(chosen.map((p) => p.toLowerCase()));
+      setDupReport((prev) => {
+        if (!prev) return prev;
+        const groups = prev.groups
+          .map((grp) => {
+            const files = grp.files.filter(
+              (f) => !rmSet.has(f.path.toLowerCase())
+            );
+            return {
+              ...grp,
+              files,
+              reclaimable_bytes:
+                files.length > 1 ? grp.size_bytes * (files.length - 1) : 0,
+            };
+          })
+          .filter((grp) => grp.files.length >= 2);
+        return {
+          ...prev,
+          groups,
+          total_duplicate_files: groups.reduce(
+            (s, g) => s + (g.files.length - 1),
+            0
+          ),
+          total_reclaimable_bytes: groups.reduce(
+            (s, g) => s + g.reclaimable_bytes,
+            0
+          ),
+        };
+      });
+      setSelectedDups(new Set());
       onRefreshOverview();
-      await handleScanDuplicates();
     } catch (e) {
       setFeedback({ ok: false, text: String(e) });
     } finally {
